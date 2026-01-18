@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" style=""><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>장준형님 호치민-발리-길리 여행 일정표 (실시간 날씨 포함)</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&amp;display=swap" rel="stylesheet">
+    <style>
+      /* 
+       * Google Docs/MS Word 복사/붙여넣기 및 인쇄 최적화 스타일 
+       */
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Noto Serif KR', 'Times New Roman', serif;
+        color: #000;
+        background-color: #fff;
+        line-height: 1.55;
+      }
+
+      /* 문서 페이지 영역 정의 (A4 스타일) */
+      .page {
+        width: 100%;
+        max-width: 21cm; /* A4 폭 근사치 */
+        margin: 0 auto;
+        padding: 2cm; /* 요청된 상하좌우 2cm 여백 */
+        box-sizing: border-box;
+        min-height: 100vh;
+        background-color: white;
+      }
+
+      /* 인쇄 설정 */
+      @media print {
+        @page {
+          margin: 2cm;
+        }
+        body {
+          padding: 0 !important;
+          background-color: #fff !important;
+        }
+        .page {
+          padding: 0 !important; /* @page에서 처리하므로 내부 패딩 제거 */
+          margin: 0 !important;
+          width: 100% !important;
+          max-width: none !important;
+        }
+        /* 인쇄 시 설정 박스 숨김 */
+        .no-print {
+          display: none !important;
+        }
+      }
+
+      /* 타이포그래피 */
+      h1 {
+        text-align: center;
+        font-size: 20pt;
+        font-weight: 700;
+        margin: 0 0 18px 0;
+        border-bottom: 1px solid #000;
+        padding-bottom: 8px;
+      }
+
+      h2 {
+        font-size: 14pt;
+        font-weight: 700;
+        margin: 18px 0 10px 0;
+        border-left: 4px solid #333;
+        padding-left: 10px;
+      }
+
+      h3 {
+        font-size: 12pt;
+        font-weight: 700;
+        margin: 12px 0 8px 0;
+        color: #333;
+      }
+
+      p,
+      li {
+        font-size: 11pt;
+      }
+
+      /* 테이블 스타일 */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0 0 14px 0;
+        font-size: 10pt;
+        table-layout: fixed;
+      }
+
+      /* 모바일/좁은 화면: 표 가로 스크롤 지원 */
+      .table-scroll {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border: 1px solid #ddd;
+      }
+      .table-scroll table {
+        margin: 0;
+        min-width: 760px; /* 기본 표 최소 폭 */
+      }
+
+      /* 상세 일정표는 열이 많아 더 넓게 확보 */
+      .table-scroll.detail-table table {
+        min-width: 920px;
+      }
+
+      /* 모바일에서 첫 번째 열(날짜/요일) 고정 */
+      .table-scroll.sticky-firstcol th:first-child,
+      .table-scroll.sticky-firstcol td:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: #fff;
+      }
+      .table-scroll.sticky-firstcol thead th:first-child {
+        z-index: 3;
+        background: #f0f0f0;
+      }
+      /* 첫번째 열 고정 시 경계선 강조 */
+      .table-scroll.sticky-firstcol th:first-child,
+      .table-scroll.sticky-firstcol td:first-child {
+        box-shadow: 2px 0 0 #000;
+      }
+
+      /* 작은 화면에서 글자/여백 약간 축소 */
+      @media (max-width: 640px) {
+        .page {
+          padding: 14px;
+          max-width: 100%;
+        }
+        h1 { font-size: 16pt; }
+        h2 { font-size: 12.5pt; }
+        h3 { font-size: 11pt; }
+        th, td { padding: 5px 6px; }
+        .config-row { flex-wrap: wrap; }
+        .config-row input { width: 100%; }
+      }
+
+      th,
+      td {
+        border: 1px solid #000;
+        padding: 6px 8px;
+        vertical-align: middle; /* 날씨 아이콘 정렬 위해 middle 변경 */
+        word-break: break-word;
+      }
+
+      th {
+        background-color: #f0f0f0;
+        font-weight: 700;
+        text-align: center;
+        vertical-align: middle;
+      }
+
+      /* 유틸리티 클래스 */
+      .highlight {
+        font-weight: bold;
+      }
+
+      .recommend {
+        color: #c00000;
+        font-weight: 700;
+      }
+      .recommend strong {
+        color: #c00000;
+      }
+
+      .section-box {
+        border: 1px solid #000;
+        padding: 10px 12px;
+        margin: 0 0 14px 0;
+      }
+
+      .note {
+        font-size: 9pt;
+        font-style: italic;
+        color: #444;
+        margin: 4px 0 0 0;
+      }
+
+      .itinerary-date {
+        text-align: center;
+        font-weight: 700;
+        background-color: #fafafa;
+        vertical-align: top;
+      }
+
+      .itinerary-time {
+        text-align: center;
+        vertical-align: top;
+      }
+
+      ul.checklist {
+        list-style-type: square;
+        padding-left: 18px;
+        margin: 6px 0 0 0;
+      }
+
+      ul {
+        margin: 6px 0;
+        padding-left: 18px;
+      }
+
+      /* 날씨 설정 박스 스타일 (화면에만 표시) */
+      .config-box {
+        background-color: #f9f9f9;
+        border: 1px dashed #999;
+        font-size: 10pt;
+        margin-bottom: 20px;
+      }
+      .config-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 5px;
+      }
+      .config-row input {
+        padding: 4px;
+        width: 250px;
+        border: 1px solid #ccc;
+      }
+      .config-row button {
+        padding: 4px 8px;
+        cursor: pointer;
+        background-color: #eee;
+        border: 1px solid #999;
+      }
+      .weather-status {
+        font-size: 9pt;
+        color: #666;
+      }
+
+      /* 날씨 셀 스타일(현재/예보 공통) */
+      .weather-cell,
+      .forecast-cell {
+        font-size: 9pt;
+        text-align: center;
+        color: #333;
+      }
+
+      .forecast-cell {
+        font-size: 8.5pt;
+      }
+
+      .forecast-time {
+        display: block;
+        font-size: 8pt;
+        color: #666;
+      }
+
+      .forecast-temp {
+        display: block;
+        font-weight: 700;
+      }
+
+      .forecast-mini {
+        display: block;
+        font-size: 7.5pt;
+        color: #666;
+      }
+
+      .forecast-block {
+        border-top: 1px dotted #bbb;
+        padding-top: 4px;
+        margin-top: 4px;
+      }
+      .forecast-block:first-child {
+        border-top: none;
+        padding-top: 0;
+        margin-top: 0;
+      }
+
+      /* 범위 날짜(여러 날) 예보 접기/펼치기 */
+      details.forecast-range {
+        border: 1px solid #ddd;
+        padding: 4px 6px;
+        margin: 4px 0;
+        border-radius: 4px;
+        background: #fff;
+      }
+      details.forecast-range > summary {
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 8.5pt;
+      }
+      .forecast-range-body {
+        margin-top: 6px;
+      }
+
+      /* 범위 예보 제어(모두 접힘/첫째 날 펼침) */
+      .range-controls {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin: 0 0 6px 0;
+      }
+      .range-controls button {
+        padding: 2px 6px;
+        font-size: 8.5pt;
+        cursor: pointer;
+        background: #f3f3f3;
+        border: 1px solid #aaa;
+      }
+      .weather-temp {
+        font-weight: bold;
+        font-size: 11pt;
+        display: block;
+      }
+      .weather-desc {
+        font-size: 8pt;
+        color: #555;
+        display: block;
+      }
+      .weather-icon {
+        width: 35px;
+        height: 35px;
+        vertical-align: middle;
+      }
+      .weather-placeholder {
+        color: #999;
+        font-size: 8pt;
+        padding: 5px 0;
+      }
+
+      .forecast-placeholder {
+        color: #999;
+        font-size: 8pt;
+        padding: 5px 0;
+      }
+    </style>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Open%20Sans:wght@400&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Google%20Sans:wght@400&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Noto%20Sans%20JP:wght@400&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&amp;display=swap" rel="stylesheet"></head>
+  <body style="">
+    <div class="page">
+
+      <h1>2026년 장준형님 호치민 &amp; 발리 &amp; 길리 여행 일정표</h1>
+
+      <div class="section-box">
+        <h3>📅 여행 개요</h3>
+        <p><strong>기간:</strong> 2026년 1월 18일 (일) - 2026년 2월 2일 (월)</p>
+        <p>
+          <strong>주요 방문지:</strong> 호치민 (경유/숙박) → 발리 쿠타 → 길리 트라왕안 → 발리 우붓 → 발리 쿠타 → 호치민
+          (경유/숙박)
+        </p>
+        <p><strong>주요 교통편:</strong> 베트남항공 (왕복/다구간), 에카자야 패스트 페리 (발리-길리 왕복)</p>
+        <p class="note" style="text-align: right">작성일: 2026-01-17</p>
+      </div>
+
+      <h2>1. 항공 및 교통 요약</h2>
+      <div class="table-scroll">
+      <table>
+        <colgroup>
+          <col style="width: 15%">
+          <col style="width: 25%">
+          <col style="width: 30%">
+          <col style="width: 15%">
+          <col style="width: 15%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th>날짜</th>
+            <th>편명 / 수단</th>
+            <th>구간</th>
+            <th>시간</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1월 18일 (일)</td>
+            <td>베트남항공 VN409</td>
+            <td>인천 (ICN) T1 → 호치민 (SGN) T2</td>
+            <td>10:35 - 13:55</td>
+            <td>비행시간 05:20</td>
+          </tr>
+          <tr>
+            <td>1월 19일 (월)</td>
+            <td>베트남항공 VN641</td>
+            <td>호치민 (SGN) T2 → 발리 (DPS) I</td>
+            <td>10:10 - 15:00</td>
+            <td>비행시간 03:50</td>
+          </tr>
+          <tr>
+            <td class="highlight">1월 20일 (화)</td>
+            <td class="highlight">Ekajaya Ferry</td>
+            <td class="highlight">빠당바이 항구 → 길리 트라왕안</td>
+            <td class="highlight">09:00 출발</td>
+            <td>체크인: 08:00~08:45</td>
+          </tr>
+          <tr>
+            <td class="highlight">1월 24일 (토)</td>
+            <td class="highlight">Ekajaya Ferry</td>
+            <td class="highlight">길리 트라왕안 → 빠당바이 항구</td>
+            <td class="highlight">09:00 출발</td>
+            <td>체크인: 08:00~08:30</td>
+          </tr>
+          <tr>
+            <td>2월 01일 (일)</td>
+            <td>베트남항공 VN640</td>
+            <td>발리 (DPS) I → 호치민 (SGN) T2</td>
+            <td>16:05 - 18:55</td>
+            <td>비행시간 03:50</td>
+          </tr>
+          <tr>
+            <td>2월 02일 (월)</td>
+            <td>베트남항공 VN402</td>
+            <td>호치민 (SGN) T2 → 인천 (ICN) T1</td>
+            <td>09:25 - 16:25</td>
+            <td>비행시간 05:00</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h2>2. 숙소 예약 현황</h2>
+      <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>체크인</th>
+            <th>체크아웃</th>
+            <th>숙소명</th>
+            <th>위치</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1/18 (일)</td>
+            <td>1/19 (월)</td>
+            <td>Thanh Long Hotel</td>
+            <td>호치민</td>
+            <td>공항 근처</td>
+          </tr>
+          <tr>
+            <td>1/19 (월)</td>
+            <td>1/20 (화)</td>
+            <td>Seahouse Bali Indah Beach Inn</td>
+            <td>발리 쿠타</td>
+            <td>빠당바이 이동 용이</td>
+          </tr>
+          <tr>
+            <td>1/20 (화)</td>
+            <td>1/24 (토)</td>
+            <td>Villa Penyu</td>
+            <td>길리 트라왕안</td>
+            <td>패밀리룸</td>
+          </tr>
+          <tr>
+            <td>1/24 (토)</td>
+            <td>1/26 (월)</td>
+            <td>Utu Homestay</td>
+            <td>발리 우붓</td>
+            <td>더블룸</td>
+          </tr>
+          <tr>
+            <td>1/26 (월)</td>
+            <td>1/29 (목)</td>
+            <td>Kajane Mua Villas</td>
+            <td>발리 우붓</td>
+            <td>몽키 포레스트 인근</td>
+          </tr>
+          <tr>
+            <td>1/29 (목)</td>
+            <td>2/01 (일)</td>
+            <td>Amnaya Resort Kuta</td>
+            <td>발리 쿠타</td>
+            <td>리조트</td>
+          </tr>
+          <tr>
+            <td>2/01 (일)</td>
+            <td>2/02 (월)</td>
+            <td>Thanh Long Hotel</td>
+            <td>호치민</td>
+            <td>귀국 전 1박</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+
+      <h2>3. 상세 일정표 (투어 및 이동 포함)</h2>
+      <div class="table-scroll detail-table sticky-firstcol">
+      <table>
+        <!-- 열 너비 조정 -->
+        <colgroup>
+          <col style="width: 12%">
+          <!-- 날짜 -->
+          <col style="width: 10%">
+          <!-- 시간 -->
+          <col style="width: 42%">
+          <!-- 상세일정 -->
+          <col style="width: 14%">
+          <!-- 비고 -->
+        </colgroup>
+        <thead>
+          <tr>
+            <th>날짜 / 요일</th>
+            <th>시간</th>
+            <th>상세 일정</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- 1/18 호치민 -->
+          <tr>
+            <td class="itinerary-date" rowspan="3">1월 18일<br>(일)</td>
+            <td class="itinerary-time">10:35</td>
+            <td>인천국제공항 출발 (VN409)</td>
+            <td>제1터미널</td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">13:55</td>
+            <td>호치민 탄손누트 공항 도착</td>
+            <td>제2터미널</td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">오후</td>
+            <td><span class="highlight">Thanh Long Hotel</span> 체크인 및 휴식</td>
+            <td></td>
+          </tr>
+
+          <!-- 1/19 호치민 -> 발리 -->
+          <tr>
+            <td class="itinerary-date" rowspan="3">1월 19일<br>(월)</td>
+            <td class="itinerary-time">10:10</td>
+            <td>호치민 출발 (VN641)</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">15:00</td>
+            <td>발리 덴파사르 공항 도착</td>
+            <td>입국 심사</td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">오후</td>
+            <td><span class="highlight">Seahouse Bali</span> (쿠타) 체크인</td>
+            <td></td>
+          </tr>
+
+          <!-- 1/20 쿠타 -> 길리 -->
+          <tr>
+            <td class="itinerary-date" rowspan="4">1월 20일<br>(화)</td>
+            <td class="itinerary-time">이른 아침</td>
+            <td><span class="highlight">[픽업]</span> 숙소 → 빠당바이 항구 이동</td>
+            <td>Seahouse 픽업</td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">08:00</td>
+            <td>빠당바이 항구 도착 및 페리 체크인</td>
+            <td>마감 08:45</td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">09:00</td>
+            <td>길리 트라왕안행 페리 출발</td>
+            <td>1.5~2시간</td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">오후</td>
+            <td><span class="highlight">Villa Penyu</span> 도착 및 체크인</td>
+            <td>길리 일정 시작</td>
+          </tr>
+
+          <!-- 1/21~23 길리 자유 -->
+          <tr>
+            <td class="itinerary-date" data-date-start="2026-01-21" data-date-end="2026-01-23">1/21 ~ 1/23</td>
+            <td class="itinerary-time">전일</td>
+            <td>
+              <span class="recommend">길리 트라왕안 자유 일정 (추천)</span>
+              <ul class="recommend">
+                <li><strong>길리 3섬 스노클링 투어</strong> (거북이/산호)</li>
+                <li><strong>선셋 포인트</strong> + 자전거 섬 일주</li>
+                <li><strong>다이빙 체험</strong> / 야시장 해산물 BBQ</li>
+              </ul>
+            </td>
+            <td>
+              <div>스노클링: 오전 권장</div>
+              <div class="note">멀미약 준비</div>
+            </td>
+          </tr>
+
+          <!-- 1/24 길리 -> 우붓 -->
+          <tr>
+            <td class="itinerary-date" rowspan="4">1월 24일<br>(토)</td>
+            <td class="itinerary-time">08:00</td>
+            <td>길리 트라왕안 항구 체크인</td>
+            <td>마감 08:30</td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">09:00</td>
+            <td>빠당바이행 페리 출발</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">도착 후</td>
+            <td><span class="highlight">[이동]</span> 빠당바이 → <span class="highlight">Utu Homestay</span> (우붓)</td>
+            <td>드랍 이용</td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">오후</td>
+            <td>우붓 체크인 및 휴식</td>
+            <td></td>
+          </tr>
+
+          <!-- 1/25 우붓 자유 -->
+          <tr>
+            <td class="itinerary-date">1월 25일<br>(일)</td>
+            <td class="itinerary-time">전일</td>
+            <td>
+              <span class="recommend">우붓 자유 일정 (Utu Homestay)</span>
+              <ul class="recommend">
+                <li><strong>우붓 왕궁/시장</strong> + 짬뿌한 릿지 워크</li>
+                <li><strong>테갈랄랑 라이스테라스</strong> + 발리 스윙</li>
+                <li><strong>사원 투어</strong> / 저녁 스파</li>
+              </ul>
+            </td>
+            <td>무리한 이동 지양</td>
+
+
+          </tr>
+
+          <!-- 1/26 동부투어 -->
+          <tr>
+            <td class="itinerary-date" rowspan="2">1월 26일<br>(월)</td>
+            <td class="itinerary-time">오전</td>
+            <td><span class="highlight">Utu Homestay</span> 체크아웃</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">종일</td>
+            <td>
+              <span class="highlight">[투어]</span> 발리 동부 투어 → <span class="highlight">Kajane Mua</span> 드랍
+            </td>
+            <td>숙소 이동</td>
+          </tr>
+
+          <!-- 1/27~28 우붓 자유 -->
+          <tr>
+            <td class="itinerary-date" data-date-start="2026-01-27" data-date-end="2026-01-28">1/27 ~ 1/28</td>
+            <td class="itinerary-time">전일</td>
+            <td>
+              <span class="recommend">우붓 자유 일정 (Kajane Mua)</span>
+              <ul class="recommend">
+                <li><strong>몽키 포레스트</strong> (숙소 인근)</li>
+                <li><strong>북부 투어</strong> (브라딴 사원/한다라 게이트)</li>
+                <li><strong>폭포 투어</strong> / 쿠킹·요가 클래스</li>
+              </ul>
+            </td>
+            <td><div class="note">북부는 전용차량 권장</div></td>
+
+
+          </tr>
+
+          <!-- 1/29 남부투어 -->
+          <tr>
+            <td class="itinerary-date" rowspan="2">1월 29일<br>(목)</td>
+            <td class="itinerary-time">오전</td>
+            <td><span class="highlight">Kajane Mua</span> 체크아웃</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">종일</td>
+            <td>
+              <span class="highlight">[투어]</span> 발리 남부 투어 → <span class="highlight">Amnaya Kuta</span> 드랍
+            </td>
+            <td>숙소 이동</td>
+          </tr>
+
+          <!-- 1/30~31 쿠타 자유 -->
+          <tr>
+            <td class="itinerary-date" data-date-start="2026-01-30" data-date-end="2026-01-31">1/30 ~ 1/31</td>
+            <td class="itinerary-time">전일</td>
+            <td>
+              <span class="recommend">쿠타 자유 일정 (Amnaya Resort)</span>
+              <ul class="recommend">
+                <li><strong>서핑 강습</strong> / 비치 클럽(스미냑)</li>
+                <li><strong>쇼핑</strong> (비치워크) / 울루와뚜 절벽</li>
+                <li><strong>마무리</strong>: 마사지, 기념품 정리</li>
+              </ul>
+            </td>
+            <td>2/1 귀국 준비</td>
+
+
+          </tr>
+
+          <!-- 2/1 귀국 출발 -->
+          <tr>
+            <td class="itinerary-date" rowspan="3">2월 01일<br>(일)</td>
+            <td class="itinerary-time">오전/오후</td>
+            <td>체크아웃 및 공항 이동</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">16:05</td>
+            <td>발리 출발 (VN640)</td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">18:55</td>
+            <td>호치민 도착 및 <span class="highlight">Thanh Long</span> 체크인</td>
+            <td></td>
+          </tr>
+
+          <!-- 2/2 귀국 도착 -->
+          <tr>
+            <td class="itinerary-date" rowspan="2">2월 02일<br>(월)</td>
+            <td class="itinerary-time">09:25</td>
+            <td>호치민 출발 (VN402)</td>
+            <td>비행시간 05:00</td>
+          </tr>
+          <tr>
+            <td class="itinerary-time">16:25</td>
+            <td>인천국제공항 도착</td>
+            <td>여행 종료</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+
+      <div class="section-box">
+        <h3>✅ 여행 체크리스트</h3>
+        <ul class="checklist">
+          <li><strong>여권 유효기간:</strong> 6개월 이상 남았는지 반드시 확인하세요.</li>
+          <li><strong>항공권/숙소/페리 바우처:</strong> 모든 E-ticket 및 바우처 출력/모바일 저장.</li>
+          <li><strong>페리 체크인:</strong> Ekajaya Fast Ferry 출발 1시간 전 도착 권장 (QR 필수).</li>
+          <li><strong>비자/환전:</strong> 인도네시아 도착비자(VOA), 베트남 무비자 확인. 트래블월렛 추천.</li>
+          <li><strong>길리 환경세:</strong> 입도 시 현금 준비.</li>
+        </ul>
+      </div>
+    </div>
+
+  </body></html>
