@@ -39,13 +39,19 @@
 
 ## 🚗 이동 계획
 
-| 날짜 | 구간 | 방법 |
-|---|---|---|
-| 1/1 (금) | 다낭 공항 → 사노우바 | 도착 후 그랩 7인승 호출 (약 10분) |
-| 1/3 (일) | 다낭 → 오행산 → 호이안 | 짐 때문에 7인승 단독 차량 예약 필요 |
-| 1/6 (수) | 호이안 → 치 하우스 | 그랩 7인승 |
-| 1/9 (토) | 치 하우스 → 다낭 공항 | 그랩 7인승. 13:30까지 공항 도착 목표 |
+**경로**를 누르면 구글 지도 길찾기가 출발지와 도착지가 입력된 상태로 열립니다.
 
+| 날짜 | 구간 | 방법 | 경로 |
+|---|---|---|---|
+| 1/1 (금) | 다낭 공항 → 사노우바 | 도착 후 그랩 7인승 호출 (약 10분) | [경로](https://www.google.com/maps/dir/?api=1&origin=Da+Nang+International+Airport&destination=Sanouva+Danang+Hotel&travelmode=driving) |
+| 1/2 (토) | 사노우바 → 물랑드 다낭 | 차로 10분 | [경로](https://www.google.com/maps/dir/?api=1&origin=Sanouva+Danang+Hotel&destination=Moulin+de+Danang&travelmode=driving) |
+| 1/3 (일) | 사노우바 → 오행산 → 호이안 오디세이 | 짐 때문에 7인승 단독 차량 예약 필요 | [경로](https://www.google.com/maps/dir/?api=1&origin=Sanouva+Danang+Hotel&destination=Hoi+An+Odyssey+Hotel&waypoints=Marble+Mountains+Da+Nang&travelmode=driving) |
+| 1/4 (월) | 호이안 오디세이 → 르 쁘띠 비스트로 | 차로 3분 | [경로](https://www.google.com/maps/dir/?api=1&origin=Hoi+An+Odyssey+Hotel&destination=Le+Petit+Bistro+Hoi+An&travelmode=driving) |
+| 1/6 (수) | 호이안 오디세이 → 치 하우스 | 그랩 7인승 | [경로](https://www.google.com/maps/dir/?api=1&origin=Hoi+An+Odyssey+Hotel&destination=Chi+House+Danang+Hotel&travelmode=driving) |
+| 1/6 (수) | 치 하우스 → 목식당 | 치 하우스 인근 | [경로](https://www.google.com/maps/dir/?api=1&origin=Chi+House+Danang+Hotel&destination=Moc+quan+Seafood+Da+Nang&travelmode=driving) |
+| 1/9 (토) | 치 하우스 → 다낭 공항 | 그랩 7인승. 13:30까지 공항 도착 목표 | [경로](https://www.google.com/maps/dir/?api=1&origin=Chi+House+Danang+Hotel&destination=Da+Nang+International+Airport&travelmode=driving) |
+
+- **전체 동선 한 번에 보기**: [공항 → 사노우바 → 오행산 → 호이안 → 치 하우스 → 공항](https://www.google.com/maps/dir/?api=1&origin=Da+Nang+International+Airport&destination=Da+Nang+International+Airport&waypoints=Sanouva+Danang+Hotel%7CMarble+Mountains+Da+Nang%7CHoi+An+Odyssey+Hotel%7CChi+House+Danang+Hotel&travelmode=driving)
 - [오행산 지도](https://www.google.com/maps/search/?api=1&query=Marble+Mountains+Da+Nang)
 
 ## 📅 날짜별 확정 사항
@@ -67,6 +73,15 @@
 # 💡 추천 (선택)
 
 아래는 확정이 아닌 제안입니다. 날씨와 컨디션을 보고 골라 넣으세요.
+
+## 🗺️ 추천 동선 (구글 지도 경로)
+
+- **1/2 (토) 다낭 시내 하루**: [사노우바 → 한시장 → 대성당 → 린응사 → 물랑드 다낭 → 용다리 → 사노우바](https://www.google.com/maps/dir/?api=1&origin=Sanouva+Danang+Hotel&destination=Sanouva+Danang+Hotel&waypoints=Han+Market+Da+Nang%7CDa+Nang+Cathedral%7CLady+Buddha+Da+Nang%7CMoulin+de+Danang%7CDragon+Bridge+Da+Nang&travelmode=driving)
+- **1/5 (화) 미선 유적지 왕복**: [호이안 오디세이 → 미선 → 호이안 오디세이](https://www.google.com/maps/dir/?api=1&origin=Hoi+An+Odyssey+Hotel&destination=Hoi+An+Odyssey+Hotel&waypoints=My+Son+Sanctuary&travelmode=driving)
+- **1/6 (수) 코코넛 숲 경유**: [호이안 오디세이 → 코코넛 숲 → 치 하우스 → 목식당](https://www.google.com/maps/dir/?api=1&origin=Hoi+An+Odyssey+Hotel&destination=Moc+quan+Seafood+Da+Nang&waypoints=Bay+Mau+Coconut+Forest+Hoi+An%7CChi+House+Danang+Hotel&travelmode=driving)
+- **바나힐 가는 날**: [치 하우스 → 바나힐](https://www.google.com/maps/dir/?api=1&origin=Chi+House+Danang+Hotel&destination=Sun+World+Ba+Na+Hills&travelmode=driving)
+- **하이반 고개 가는 날**: [치 하우스 → 하이반 고개](https://www.google.com/maps/dir/?api=1&origin=Chi+House+Danang+Hotel&destination=Hai+Van+Pass&travelmode=driving)
+- **비 오는 날 온천**: [치 하우스 → 누이탄타이 온천](https://www.google.com/maps/dir/?api=1&origin=Chi+House+Danang+Hotel&destination=Nui+Than+Tai+Hot+Springs+Park&travelmode=driving)
 
 ## 날짜별 추천
 
