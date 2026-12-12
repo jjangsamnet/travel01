@@ -6,16 +6,18 @@
 <meta name="robots" content="noindex">
 <title>다낭·호이안 여행 일정표 (2027.1.1 ~ 1.9)</title>
 <style>
-  :root { --bg:#f6f8f7; --card:#ffffff; --ink:#1d2a2a; --sub:#5c6b6b; --line:#dfe6e4; --accent:#0b7a75; --accent-soft:#e3f3f1; }
+  :root { --bg:#f6f8f7; --card:#ffffff; --ink:#1d2a2a; --sub:#5c6b6b; --line:#dfe6e4; --accent:#0b7a75; --accent-soft:#e3f3f1; --on-accent:#ffffff; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#121818; --card:#1b2424; --ink:#e8efee; --sub:#9db0ae; --line:#2c3a39; --accent:#5fd0c8; --accent-soft:#1f3534; }
+    :root { --bg:#121818; --card:#1b2424; --ink:#e8efee; --sub:#9db0ae; --line:#2c3a39; --accent:#5fd0c8; --accent-soft:#1f3534; --on-accent:#0d1616; }
   }
   * { box-sizing:border-box; }
+  html { scroll-padding-top:56px; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; font-size:16px; line-height:1.6; -webkit-text-size-adjust:100%; }
   main { max-width:760px; margin:0 auto; padding:16px 14px 80px; }
   h1 { font-size:1.35rem; line-height:1.35; margin:28px 0 12px; padding-bottom:8px; border-bottom:2px solid var(--accent); text-wrap:balance; }
   h1:first-child { margin-top:8px; border:none; font-size:1.5rem; }
   h2 { font-size:1.1rem; margin:26px 0 10px; color:var(--accent); }
+  h3 { font-size:1rem; margin:22px 0 6px; }
   p, li { overflow-wrap:anywhere; }
   ul { padding-left:1.2rem; margin:8px 0; }
   li { margin:4px 0; }
@@ -23,6 +25,7 @@
   input[type=checkbox] { width:22px; height:22px; flex:none; margin:2px 0 0; accent-color:var(--accent); }
   li.done { color:var(--sub); text-decoration:line-through; }
   a { color:var(--accent); font-weight:600; }
+  a.place { text-decoration:underline dotted; text-underline-offset:3px; cursor:pointer; }
   hr { border:none; border-top:1px solid var(--line); margin:24px 0; }
   .tablewrap { overflow-x:auto; margin:10px 0; border:1px solid var(--line); border-radius:10px; background:var(--card); }
   table { border-collapse:collapse; width:100%; min-width:460px; font-size:.95rem; }
@@ -33,6 +36,16 @@
   nav { position:sticky; top:0; z-index:5; background:var(--bg); border-bottom:1px solid var(--line); display:flex; gap:8px; overflow-x:auto; padding:8px 14px; }
   nav a { flex:none; text-decoration:none; padding:6px 12px; border-radius:999px; background:var(--accent-soft); font-size:.9rem; }
   #status { color:var(--sub); font-size:.85rem; margin:6px 0 0; }
+  dialog { border:none; padding:0; background:var(--card); color:var(--ink); width:min(560px,100%); max-width:100%; max-height:80vh; border-radius:16px; box-shadow:0 10px 40px rgba(0,0,0,.35); }
+  dialog::backdrop { background:rgba(0,0,0,.45); }
+  @media (max-width:600px) { dialog { margin:auto 0 0; border-radius:16px 16px 0 0; } }
+  .sheet-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:16px 16px 4px; }
+  .sheet-head h3 { margin:0; font-size:1.2rem; line-height:1.35; }
+  .sheet-close { flex:none; border:none; background:var(--accent-soft); color:var(--ink); width:36px; height:36px; border-radius:50%; font-size:1.1rem; cursor:pointer; }
+  .sheet-body { padding:0 16px 8px; overflow-y:auto; }
+  .sheet-body ul { padding-left:1.1rem; }
+  .sheet-foot { padding:8px 16px 18px; }
+  .mapbtn { display:block; text-align:center; text-decoration:none; background:var(--accent); color:var(--on-accent); padding:13px 16px; border-radius:12px; font-weight:700; }
 </style>
 </head>
 <body>
@@ -41,6 +54,11 @@
   <div id="content"><p>일정표를 불러오는 중입니다…</p></div>
   <p id="status"></p>
 </main>
+<dialog id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-head"><h3 id="sheet-title"></h3><button class="sheet-close" id="sheet-close" aria-label="닫기">✕</button></div>
+  <div class="sheet-body" id="sheet-body"></div>
+  <div class="sheet-foot" id="sheet-foot"></div>
+</dialog>
 <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
 <script>
   const SRC = 'https://raw.githubusercontent.com/jjangsamnet/travel01/main/danang-hoian-2027/README.md';
@@ -50,6 +68,23 @@
     get(k) { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} }
   };
+  const slug = t => t.trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/g, '-');
+  const sheet = document.getElementById('sheet');
+  const places = {};
+  function openPlace(id) {
+    const p = places[id]; if (!p) return false;
+    document.getElementById('sheet-title').textContent = p.title;
+    const body = document.getElementById('sheet-body'); body.innerHTML = '';
+    const foot = document.getElementById('sheet-foot'); foot.innerHTML = '';
+    p.nodes.forEach(n => body.append(n.cloneNode(true)));
+    body.querySelectorAll('a[href*="google.com/maps"]').forEach(a => {
+      const li = a.closest('li'); a.className = 'mapbtn'; a.textContent = '구글 지도에서 열기'; foot.append(a); if (li) li.remove();
+    });
+    if (sheet.showModal) sheet.showModal(); else sheet.setAttribute('open', '');
+    return true;
+  }
+  document.getElementById('sheet-close').addEventListener('click', () => sheet.close());
+  sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
   function render(md, note) {
     const box = document.getElementById('content');
     if (!window.marked) {
@@ -58,9 +93,26 @@
     }
     box.innerHTML = marked.parse(md, { gfm: true });
     box.querySelectorAll('table').forEach(t => { const w = document.createElement('div'); w.className = 'tablewrap'; t.before(w); w.append(t); });
-    box.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
     const nav = document.getElementById('nav'); nav.innerHTML = '';
     box.querySelectorAll('h1').forEach((h, i) => { if (i === 0) return; h.id = 'sec' + i; const a = document.createElement('a'); a.href = '#sec' + i; a.textContent = h.textContent; nav.append(a); });
+    Object.keys(places).forEach(k => delete places[k]);
+    let inPlaces = false;
+    [...box.children].forEach(el => {
+      if (el.tagName === 'H1') inPlaces = el.textContent.includes('장소 정보');
+      if (inPlaces && el.tagName === 'H3') {
+        const id = slug(el.textContent); el.id = id;
+        const nodes = []; let n = el.nextElementSibling;
+        while (n && !/^H[1-3]$/.test(n.tagName)) { nodes.push(n); n = n.nextElementSibling; }
+        places[id] = { title: el.textContent, nodes };
+      }
+    });
+    box.querySelectorAll('a').forEach(a => {
+      const href = a.getAttribute('href') || '';
+      if (href.startsWith('#')) {
+        let id = href.slice(1); try { id = decodeURIComponent(id); } catch (e) {}
+        if (places[id]) { a.classList.add('place'); a.addEventListener('click', e => { if (openPlace(id)) e.preventDefault(); }); }
+      } else { a.target = '_blank'; a.rel = 'noopener'; }
+    });
     let saved = {}; try { saved = JSON.parse(store.get(':checks') || '{}'); } catch (e) {}
     box.querySelectorAll('input[type=checkbox]').forEach(c => {
       const li = c.closest('li'); const id = li.textContent.trim().slice(0, 40);
